@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>퀴즈 게임 - 지식의 도전</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 역할 선택 화면 -->
+        <div id="roleScreen" class="screen active">
+            <div class="role-content">
+                <h1 class="title">🎯 퀴즈 게임</h1>
+                <p class="subtitle">누구로 시작할까요?</p>
+
+                <div class="role-select">
+                    <button type="button" id="studentRoleBtn" class="role-card">
+                        <span class="role-icon">🧑‍🎓</span>
+                        <span class="role-label">학생</span>
+                        <span class="role-desc">퀴즈를 푸러요</span>
+                    </button>
+                    <button type="button" id="teacherRoleBtn" class="role-card">
+                        <span class="role-icon">👩‍🏫</span>
+                        <span class="role-label">선생님</span>
+                        <span class="role-desc">학생 성적을 확인해요</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 학생 닉네임 입력 화면 -->
+        <div id="nicknameScreen" class="screen">
+            <div class="auth-content">
+                <h1 class="title">🧑‍🎓 학생으로 시작</h1>
+                <p class="subtitle">닉네임을 입력해주세요</p>
+
+                <div class="auth-form">
+                    <input type="text" id="studentNicknameInput" class="nickname-input" placeholder="닉네임을 입력하세요 (최대 10자)" maxlength="10">
+                    <button id="studentNicknameConfirmBtn" type="button" class="btn btn-primary">확인</button>
+                </div>
+                <p class="auth-message" id="studentNicknameMessage"></p>
+
+                <button id="nicknameBackBtn" type="button" class="btn-link">← 뒤로가기</button>
+            </div>
+        </div>
+
+        <!-- 선생님 암호코드 입력 화면 -->
+        <div id="teacherCodeScreen" class="screen">
+            <div class="auth-content">
+                <h1 class="title">👩‍🏫 선생님으로 시작</h1>
+                <p class="subtitle">암호코드를 입력해주세요</p>
+
+                <div class="auth-form">
+                    <input type="password" id="teacherCodeInput" class="nickname-input" placeholder="암호코드">
+                    <button id="teacherCodeConfirmBtn" type="button" class="btn btn-primary">입장</button>
+                </div>
+                <p class="auth-message" id="teacherCodeMessage"></p>
+
+                <button id="teacherCodeBackBtn" type="button" class="btn-link">← 뒤로가기</button>
+            </div>
+        </div>
+
+        <!-- 카테고리/모드 선택 화면 -->
+        <div id="startScreen" class="screen">
+            <div class="start-content">
+                <p class="welcome-banner" id="welcomeBanner"></p>
+                <h1 class="title">🎯 퀴즈 게임</h1>
+                <p class="subtitle">4개 카테고리, <span id="totalQuestionsCount">40</span>개의 도전적인 문제</p>
+
+                <div class="best-score-banner" id="bestScoreBanner">
+                    <span>🏆 나의 최고 기록 (전체 통합)</span>
+                    <strong id="bestScoreValue">-</strong>
+                </div>
+
+                <p class="select-hint">도전할 카테고리를 선택하세요</p>
+                <div class="categories-preview" id="categorySelect">
+                    <button type="button" class="category-chip selected" data-category="전체">🎯 전체</button>
+                    <button type="button" class="category-chip" data-category="한국사">🏛️ 한국사</button>
+                    <button type="button" class="category-chip" data-category="세계지리">🌍 세계지리</button>
+                    <button type="button" class="category-chip" data-category="과학">🔬 과학</button>
+                    <button type="button" class="category-chip" data-category="예술과 문화">🎨 예술과 문화</button>
+                </div>
+
+                <p class="select-hint">게임 모드를 선택하세요</p>
+                <div class="mode-select" id="modeSelect">
+                    <button type="button" class="mode-chip selected" data-mode="normal">
+                        🐢 일반 모드
+                        <span class="mode-desc">문제당 15초</span>
+                    </button>
+                    <button type="button" class="mode-chip" data-mode="speed">
+                        ⚡ 스피드 모드
+                        <span class="mode-desc">문제당 7초 · 점수 1.5배</span>
+                    </button>
+                </div>
+
+                <div class="start-actions">
+                    <button id="startBtn" class="btn btn-primary">게임 시작</button>
+                    <button id="viewRankingBtn" type="button" class="btn btn-secondary">🏆 랭킹 보기</button>
+                </div>
+
+                <button id="logoutBtn" type="button" class="btn-link">🔄 다른 사용자로 시작</button>
+            </div>
+        </div>
+
+        <!-- 퀴즈 화면 -->
+        <div id="quizScreen" class="screen">
+            <div class="quiz-header">
+                <div class="progress-info">
+                    <span id="currentQuestion">1</span> / <span id="totalQuestions">40</span>
+                </div>
+                <div class="score-info">
+                    점수: <span id="currentScore">0</span>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+
+            <div class="quiz-toolbar">
+                <div class="streak-badge" id="streakBadge">🔥 연속 0</div>
+                <div class="toolbar-actions">
+                    <button type="button" id="hintBtn" class="tool-btn" title="힌트: 오답 2개 제거 (-3점)">💡 힌트</button>
+                    <button type="button" id="pauseBtn" class="tool-btn" title="일시정지">⏸ 일시정지</button>
+                </div>
+            </div>
+
+            <div class="quiz-content">
+                <div class="question-meta">
+                    <div class="category-badge" id="categoryBadge">한국사</div>
+                    <div class="timer-wrap" id="timerWrap">
+                        <svg class="timer-svg" viewBox="0 0 100 100">
+                            <circle class="timer-bg" cx="50" cy="50" r="45"></circle>
+                            <circle class="timer-progress" id="timerProgress" cx="50" cy="50" r="45"></circle>
+                        </svg>
+                        <span class="timer-text" id="timerText">15</span>
+                    </div>
+                </div>
+                <h2 id="questionText" class="question">문제가 여기 표시됩니다</h2>
+
+                <div id="optionsContainer" class="options-container">
+                    <!-- 옵션들이 동적으로 생성됨 -->
+                </div>
+
+                <!-- 정오답 피드백 (문제 하단 인라인 표시) -->
+                <div id="feedbackPanel" class="feedback-panel">
+                    <div class="feedback-header">
+                        <span id="feedbackIcon" class="feedback-icon-inline"></span>
+                        <span id="feedbackTitle" class="feedback-title">정답!</span>
+                    </div>
+                    <p id="feedbackExplanation" class="feedback-explanation">설명이 여기 표시됩니다</p>
+                    <button id="nextBtn" class="btn btn-secondary next-btn">다음 문제</button>
+                </div>
+            </div>
+
+            <!-- 일시정지 오버레이 -->
+            <div id="pauseOverlay" class="pause-overlay">
+                <div class="pause-content">
+                    <div class="pause-icon">⏸</div>
+                    <h3>일시정지</h3>
+                    <p>타이머가 멈채습니다. 준비되면 계속하기를 눌러주세요.</p>
+                    <button id="resumeBtn" class="btn btn-primary">계속하기</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 결과 화면 -->
+        <div id="resultScreen" class="screen">
+            <div class="result-content">
+                <h1 class="result-title">🏆 퀴즈 완료!</h1>
+
+                <div class="result-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="finalScore">0</div>
+                        <div class="stat-label">총점</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value stat-correct" id="correctCount">0</div>
+                        <div class="stat-label">정답</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value stat-incorrect" id="incorrectCount">0</div>
+                        <div class="stat-label">오답</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="accuracyRate">0%</div>
+                        <div class="stat-label">정답률</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="avgResponseTime">0.0초</div>
+                        <div class="stat-label">평균 응답 시간</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="longestStreak">0</div>
+                        <div class="stat-label">최장 연속 정답</div>
+                    </div>
+                </div>
+
+                <div class="category-breakdown" id="categoryBreakdown">
+                    <h3 class="section-title">카테고리별 정답률</h3>
+                    <div class="category-results" id="categoryResults">
+                        <!-- 카테고리별 결과가 동적으로 생성됨 -->
+                    </div>
+                </div>
+
+                <div class="wrong-answers-section">
+                    <h3 class="section-title">📝 오답 노트</h3>
+                    <div class="wrong-answers-list" id="wrongAnswersList">
+                        <!-- 오답 노트가 동적으로 생성됨 -->
+                    </div>
+                </div>
+
+                <div class="ranking-register">
+                    <p class="register-as"><strong id="resultNicknameDisplay"></strong>님으로 랭킹에 등록합니다</p>
+                    <button id="registerRankBtn" type="button" class="btn btn-primary">랭킹에 등록</button>
+                </div>
+                <p class="register-message" id="registerMessage"></p>
+
+                <div class="result-actions">
+                    <button id="retryBtn" class="btn btn-primary">다시하기</button>
+                    <button id="homeBtn" class="btn btn-secondary">홈으로</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 랭킹 화면 -->
+        <div id="rankingScreen" class="screen">
+            <div class="ranking-content">
+                <h1 class="result-title">🏆 랭킹</h1>
+
+                <div class="ranking-tabs" id="rankingTabs">
+                    <button type="button" class="ranking-tab selected" data-category="전체">전체 통합</button>
+                    <button type="button" class="ranking-tab" data-category="한국사">한국사</button>
+                    <button type="button" class="ranking-tab" data-category="세계지리">세계지리</button>
+                    <button type="button" class="ranking-tab" data-category="과학">과학</button>
+                    <button type="button" class="ranking-tab" data-category="예술과 문화">예술과 문화</button>
+                </div>
+
+                <ol class="ranking-list" id="rankingList">
+                    <!-- 랭킹 목록이 동적으로 생성됨 -->
+                </ol>
+                <p class="ranking-empty" id="rankingEmpty">아직 기록이 없습니다.</p>
+
+                <div class="result-actions">
+                    <button id="rankingHomeBtn" class="btn btn-primary">홈으로</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 선생님 모드 화면 -->
+        <div id="teacherScreen" class="screen">
+            <div class="teacher-content">
+                <h1 class="result-title">👩‍🏫 선생님 모드</h1>
+                <p class="teacher-subtitle">학생들의 응시 기록을 한눈에 비교합니다.</p>
+
+                <div id="teacherDashboard">
+                    <div class="result-stats teacher-summary-stats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="teacherTotalCount">0</div>
+                            <div class="stat-label">응시 건수</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="teacherAvgScore">0</div>
+                            <div class="stat-label">평균 점수</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="teacherAvgAccuracy">0%</div>
+                            <div class="stat-label">평균 정답률</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="teacherTopScore">0</div>
+                            <div class="stat-label">최고 점수</div>
+                        </div>
+                    </div>
+
+                    <div class="teacher-controls">
+                        <div class="ranking-tabs" id="teacherCategoryTabs">
+                            <button type="button" class="ranking-tab selected" data-category="전체">전체 통합</button>
+                            <button type="button" class="ranking-tab" data-category="한국사">한국사</button>
+                            <button type="button" class="ranking-tab" data-category="세계지리">세계지리</button>
+                            <button type="button" class="ranking-tab" data-category="과학">과학</button>
+                            <button type="button" class="ranking-tab" data-category="예술과 문화">예술과 문화</button>
+                        </div>
+                        <div class="teacher-sort" id="teacherSortTabs">
+                            <button type="button" class="sort-btn selected" data-sort="score">점수순</button>
+                            <button type="button" class="sort-btn" data-sort="name">이름순</button>
+                            <button type="button" class="sort-btn" data-sort="date">최신순</button>
+                        </div>
+                    </div>
+
+                    <ul class="ranking-list teacher-record-list" id="teacherRecordList">
+                        <!-- 학생 기록이 동적으로 생성됨 -->
+                    </ul>
+                    <p class="ranking-empty" id="teacherRecordEmpty">아직 응시 기록이 없습니다.</p>
+
+                    <div class="teacher-insights" id="teacherInsights">
+                        <!-- 4단계에서 인사이트가 동적으로 생성됨 -->
+                    </div>
+                </div>
+
+                <div class="result-actions">
+                    <button id="teacherHomeBtn" class="btn btn-primary">역할 선택으로 돌아가기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="questions.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
